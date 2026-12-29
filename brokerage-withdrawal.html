@@ -54,10 +54,15 @@
       font-size: 16px;
     }
 
+    input:disabled {
+      background: #eeeeee;
+      cursor: not-allowed;
+    }
+
     button {
       width: 100%;
       padding: 14px;
-      margin-top: 22px;
+      margin-top: 16px;
       border: none;
       border-radius: 6px;
       background: #174f85;
@@ -70,6 +75,17 @@
     button:disabled {
       background: #999;
       cursor: not-allowed;
+    }
+
+    #balanceBox {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 6px;
+      background: #e6f5e9;
+      color: #17632b;
+      font-weight: bold;
+      line-height: 1.6;
     }
 
     #message {
@@ -122,22 +138,42 @@
     autocomplete="off"
   >
 
-  <label>Withdrawal Amount (₹)</label>
-  <input
-    type="number"
-    id="amount"
-    placeholder="Enter withdrawal amount"
-    min="1"
-    step="0.01"
-  >
-
   <div class="verification">
     <strong>Google Account Verification</strong>
     <div id="googleButton" style="margin-top:15px;"></div>
     <div id="googleStatus">Please verify your Google account.</div>
   </div>
 
-  <button id="submitBtn" disabled onclick="submitWithdrawal()">
+  <button
+    id="checkBtn"
+    disabled
+    onclick="checkEligibility()"
+  >
+    CHECK PAYMENT ELIGIBILITY
+  </button>
+
+  <div id="balanceBox">
+    PAYMENT ELIGIBILITY: AVAILABLE
+    <br>
+    Available Brokerage Balance:
+    <span id="balanceAmount"></span>
+  </div>
+
+  <label>Withdrawal Amount (₹)</label>
+  <input
+    type="number"
+    id="amount"
+    placeholder="Enter withdrawal amount"
+    min="0.01"
+    step="0.01"
+    disabled
+  >
+
+  <button
+    id="submitBtn"
+    disabled
+    onclick="submitWithdrawal()"
+  >
     SUBMIT WITHDRAWAL
   </button>
 
@@ -155,16 +191,63 @@
 const WORKER_URL =
 "https://lplm-brokerage-withdrawal-api.maybhoolanddeal.workers.dev/";
 
-// IMPORTANT: Insert the existing Google OAuth Client ID here.
-const GOOGLE_CLIENT_ID = "157079825579-1cftk7qosl1njdgni5c1gd9erpnv9ore.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID =
+"157079825579-1cftk7qosl1njdgni5c1gd9erpnv9ore.apps.googleusercontent.com";
 
 let googleCredential = "";
+let eligibilityPassed = false;
+let availableBalance = 0;
+let processing = false;
+let applicationSubmitted = false;
+
+const brokerInput = document.getElementById("brokerId");
+const amountInput = document.getElementById("amount");
+const checkBtn = document.getElementById("checkBtn");
+const submitBtn = document.getElementById("submitBtn");
+const balanceBox = document.getElementById("balanceBox");
 
 function showMessage(message, type) {
   const box = document.getElementById("message");
+  box.textContent = message;
   box.className = type;
-  box.innerHTML = message;
 }
+
+function clearEligibility() {
+  eligibilityPassed = false;
+  availableBalance = 0;
+
+  amountInput.value = "";
+  amountInput.disabled = true;
+
+  balanceBox.style.display = "none";
+
+  updateButtons();
+}
+
+function updateButtons() {
+  checkBtn.disabled =
+    processing ||
+    applicationSubmitted ||
+    !googleCredential ||
+    !brokerInput.value.trim();
+
+  const amount = Number(amountInput.value);
+
+  submitBtn.disabled =
+    processing ||
+    applicationSubmitted ||
+    !eligibilityPassed ||
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > availableBalance;
+}
+
+brokerInput.addEventListener("input", function() {
+  clearEligibility();
+  document.getElementById("message").style.display = "none";
+});
+
+amountInput.addEventListener("input", updateButtons);
 
 function initializeGoogleLogin() {
 
@@ -175,14 +258,22 @@ function initializeGoogleLogin() {
 
   google.accounts.id.initialize({
     client_id: GOOGLE_CLIENT_ID,
+
     callback: function(response) {
 
       googleCredential = response.credential;
 
+      clearEligibility();
+
       document.getElementById("googleStatus").textContent =
         "Google account verified successfully.";
 
-      document.getElementById("submitBtn").disabled = false;
+      showMessage(
+        "Google account verification successful. Please check payment eligibility.",
+        "success"
+      );
+
+      updateButtons();
     }
   });
 
@@ -197,11 +288,30 @@ function initializeGoogleLogin() {
   );
 }
 
-async function submitWithdrawal() {
+async function sendWorkerRequest(payload) {
 
-  const brokerId = document.getElementById("brokerId").value.trim();
-  const amount = Number(document.getElementById("amount").value);
-  const button = document.getElementById("submitBtn");
+  const response = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || "Server rejected the request."
+    );
+  }
+
+  return result;
+}
+
+async function checkEligibility() {
+
+  const brokerId = brokerInput.value.trim();
 
   if (!googleCredential) {
     showMessage("Please complete Google verification.", "error");
@@ -213,39 +323,140 @@ async function submitWithdrawal() {
     return;
   }
 
+  processing = true;
+  clearEligibility();
+  updateButtons();
+
+  checkBtn.textContent = "CHECKING ELIGIBILITY...";
+
+  showMessage(
+    "Checking payment availability and brokerage balance...",
+    "success"
+  );
+
+  try {
+
+    const result = await sendWorkerRequest({
+      action: "CHECK_ELIGIBILITY",
+      credential: googleCredential,
+      brokerId: brokerId
+    });
+
+    if (!result.success) {
+      throw new Error(
+        result.message || "Eligibility check failed."
+      );
+    }
+
+    if (result.eligible !== true) {
+      showMessage(
+        result.message || "Payment is not available for this broker. Withdrawal application cannot be submitted.",
+        "error"
+      );
+      return;
+    }
+
+    const balance = Number(result.availableBalance);
+
+    if (!Number.isFinite(balance) || balance < 0) {
+      throw new Error("Unable to read the actual brokerage balance.");
+    }
+
+    availableBalance = balance;
+    eligibilityPassed = true;
+
+    document.getElementById("balanceAmount").textContent =
+      "₹" + balance.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+    balanceBox.style.display = "block";
+    amountInput.disabled = false;
+
+    showMessage(
+      result.message || "Payment eligibility verified. You may enter your withdrawal amount.",
+      "success"
+    );
+
+  } catch (error) {
+
+    clearEligibility();
+
+    showMessage(
+      error.message || "Connection error. Please try again.",
+      "error"
+    );
+
+  } finally {
+
+    processing = false;
+    checkBtn.textContent = "CHECK PAYMENT ELIGIBILITY";
+    updateButtons();
+
+  }
+}
+
+async function submitWithdrawal() {
+
+  const brokerId = brokerInput.value.trim();
+  const amount = Number(amountInput.value);
+
+  if (!googleCredential) {
+    showMessage("Please complete Google verification.", "error");
+    return;
+  }
+
+  if (!eligibilityPassed) {
+    showMessage("Please check payment eligibility first.", "error");
+    return;
+  }
+
   if (!Number.isFinite(amount) || amount <= 0) {
     showMessage("Please enter a valid withdrawal amount.", "error");
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "PROCESSING...";
+  if (amount > availableBalance) {
+    showMessage(
+      "Withdrawal amount cannot exceed your available brokerage balance.",
+      "error"
+    );
+    return;
+  }
 
-  showMessage("Checking broker eligibility and balance...", "success");
+  processing = true;
+  updateButtons();
+
+  submitBtn.textContent = "PROCESSING...";
+
+  showMessage(
+    "Submitting withdrawal application. Verifying payment availability and actual balance again...",
+    "success"
+  );
 
   try {
 
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        credential: googleCredential,
-        brokerId: brokerId,
-        amount: amount
-      })
+    const result = await sendWorkerRequest({
+      action: "SUBMIT_WITHDRAWAL",
+      credential: googleCredential,
+      brokerId: brokerId,
+      amount: amount
     });
-
-    const result = await response.json();
 
     if (result.success) {
 
+      applicationSubmitted = true;
+      eligibilityPassed = false;
+
+      amountInput.disabled = true;
+      brokerInput.disabled = true;
+
       showMessage(
-        "<strong>WITHDRAWAL APPLICATION SUBMITTED SUCCESSFULLY</strong><br>" +
-        "Application Number: " +
+        "WITHDRAWAL APPLICATION SUBMITTED SUCCESSFULLY. Application Number: " +
         (result.applicationNumber || "Not provided") +
-        "<br>" + (result.message || ""),
+        ". " +
+        (result.message || ""),
         "success"
       );
 
@@ -261,14 +472,15 @@ async function submitWithdrawal() {
   } catch (error) {
 
     showMessage(
-      "Connection error. Please try again. " + error.message,
+      error.message || "Connection error. Please try again.",
       "error"
     );
 
   } finally {
 
-    button.disabled = false;
-    button.textContent = "SUBMIT WITHDRAWAL";
+    processing = false;
+    submitBtn.textContent = "SUBMIT WITHDRAWAL";
+    updateButtons();
 
   }
 }
@@ -279,3 +491,4 @@ initializeGoogleLogin();
 
 </body>
 </html>
+
