@@ -258,6 +258,7 @@ function hideMessage() {
   box.className = "";
 }
 
+
 /******************** RESET SELECTION ********************/
 
 function clearSelection() {
@@ -267,13 +268,16 @@ function clearSelection() {
   availableBalance = 0;
 
   amountInput.value = "";
-  amountInput.disabled = true;
+
+  // Keep amount field editable after broker selection.
+  amountInput.disabled = false;
 
   document.getElementById("detailsBox").style.display = "none";
   document.getElementById("balanceBox").style.display = "none";
 
   updateButtons();
 }
+
 
 /******************** BUTTON CONTROL ********************/
 
