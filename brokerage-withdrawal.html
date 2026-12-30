@@ -580,12 +580,16 @@ async function checkEligibility() {
   }
 }
 
+
 function clearEligibilityForCheck() {
 
   eligibilityPassed = false;
   amountInput.value = "";
-  amountInput.disabled = true;
+
+  // Allow broker to enter amount before checking eligibility.
+  amountInput.disabled = false;
 }
+
 
 /******************** AMOUNT VALIDATION ********************/
 
