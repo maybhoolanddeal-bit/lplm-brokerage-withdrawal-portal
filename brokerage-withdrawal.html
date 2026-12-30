@@ -2,191 +2,220 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LPLM | Brokerage Withdrawal Portal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+<title>LPLM | Brokerage Withdrawal Portal</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background: #f1f4f8;
-      color: #222;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    .container {
-      max-width: 520px;
-      margin: 25px auto;
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 3px 15px #00000015;
-    }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f4f8;
+  color: #222;
+}
 
-    h2 {
-      text-align: center;
-      color: #173c65;
-      margin-bottom: 5px;
-    }
+.container {
+  max-width: 520px;
+  margin: 25px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #00000015;
+}
 
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 25px;
-    }
+h2 {
+  text-align: center;
+  color: #173c65;
+  margin-bottom: 5px;
+}
 
-    label {
-      display: block;
-      font-weight: bold;
-      margin: 17px 0 7px;
-    }
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 25px;
+}
 
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #bbb;
-      border-radius: 6px;
-      font-size: 16px;
-    }
+label {
+  display: block;
+  font-weight: bold;
+  margin: 17px 0 7px;
+}
 
-    input:disabled {
-      background: #eeeeee;
-      cursor: not-allowed;
-    }
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font-size: 16px;
+  background: white;
+}
 
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 16px;
-      border: none;
-      border-radius: 6px;
-      background: #174f85;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+input:disabled, select:disabled {
+  background: #eeeeee;
+  cursor: not-allowed;
+}
 
-    button:disabled {
-      background: #999;
-      cursor: not-allowed;
-    }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 6px;
+  background: #174f85;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    #balanceBox {
-      display: none;
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 6px;
-      background: #e6f5e9;
-      color: #17632b;
-      font-weight: bold;
-      line-height: 1.6;
-    }
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
 
-    #message {
-      margin-top: 20px;
-      padding: 12px;
-      border-radius: 6px;
-      display: none;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
+#detailsBox {
+  display: none;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 6px;
+  background: #e6f5e9;
+  color: #17632b;
+  line-height: 1.8;
+}
 
-    .success {
-      display: block !important;
-      background: #e6f5e9;
-      color: #17632b;
-    }
+#balanceBox {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  background: #eef3fa;
+  border-radius: 6px;
+  line-height: 1.7;
+}
 
-    .error {
-      display: block !important;
-      background: #fdeaea;
-      color: #a32121;
-    }
+#message {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 6px;
+  display: none;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 
-    .verification {
-      margin-top: 20px;
-      text-align: center;
-    }
+.success {
+  display: block !important;
+  background: #e6f5e9;
+  color: #17632b;
+}
 
-    .footer {
-      text-align: center;
-      margin-top: 25px;
-      font-size: 12px;
-      color: #777;
-    }
-  </style>
+.error {
+  display: block !important;
+  background: #fdeaea;
+  color: #a32121;
+}
+
+.verification {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 25px;
+  font-size: 12px;
+  color: #777;
+}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-  <h2>LIVE PROPERTY LIVE MONEY</h2>
-  <div class="subtitle">BROKERAGE WITHDRAWAL PORTAL</div>
+<h2>LIVE PROPERTY LIVE MONEY</h2>
 
-  <label>Broker ID</label>
-  <input
-    type="text"
-    id="brokerId"
-    placeholder="Enter your Broker ID"
-    autocomplete="off"
-  >
+<div class="subtitle">BROKERAGE WITHDRAWAL PORTAL</div>
 
-  <div class="verification">
-    <strong>Google Account Verification</strong>
-    <div id="googleButton" style="margin-top:15px;"></div>
-    <div id="googleStatus">Please verify your Google account.</div>
-  </div>
+<div class="verification">
 
-  <button
-    id="checkBtn"
-    disabled
-    onclick="checkEligibility()"
-  >
-    CHECK PAYMENT ELIGIBILITY
-  </button>
+<strong>Google Account Verification</strong>
 
-  <div id="balanceBox">
-    PAYMENT ELIGIBILITY: AVAILABLE
-    <br>
-    Available Brokerage Balance:
-    <span id="balanceAmount"></span>
-  </div>
+<div id="googleButton" style="margin-top:15px;"></div>
 
-  <label>Withdrawal Amount (₹)</label>
-  <input
-    type="number"
-    id="amount"
-    placeholder="Enter withdrawal amount"
-    min="0.01"
-    step="0.01"
-    disabled
-  >
+<div id="googleStatus">
+Please verify your Google account.
+</div>
 
-  <button
-    id="submitBtn"
-    disabled
-    onclick="submitWithdrawal()"
-  >
-    SUBMIT WITHDRAWAL
-  </button>
+</div>
 
-  <div id="message"></div>
+<label>Broker ID</label>
 
-  <div class="footer">
-    LIVE PROPERTY LIVE MONEY<br>
-    Official Brokerage Withdrawal Application
-  </div>
+<select id="brokerId" disabled>
+<option value="">Complete Google verification first</option>
+</select>
+
+<div id="detailsBox">
+
+<strong>Broker Name:</strong>
+<span id="brokerName"></span>
+
+<br>
+
+<strong>Payment Availability:</strong>
+<span id="paymentAvailability"></span>
+
+</div>
+
+<div id="balanceBox">
+
+<strong>Available Brokerage Balance:</strong>
+
+<br>
+
+<span id="balanceAmount"></span>
+
+</div>
+
+<button id="checkBtn" disabled onclick="checkEligibility()">
+CHECK PAYMENT ELIGIBILITY
+</button>
+
+<label>Withdrawal Amount (₹)</label>
+
+<input
+type="number"
+id="amount"
+placeholder="Enter withdrawal amount"
+min="0.01"
+step="0.01"
+disabled
+>
+
+<button
+id="submitBtn"
+disabled
+onclick="submitWithdrawal()"
+>
+SUBMIT WITHDRAWAL
+</button>
+
+<div id="message"></div>
+
+<div class="footer">
+LIVE PROPERTY LIVE MONEY<br>
+Official Brokerage Withdrawal Application
+</div>
 
 </div>
 
 <script>
+
+/******************** CONFIGURATION ********************/
 
 const WORKER_URL =
 "https://lplm-brokerage-withdrawal-api.maybhoolanddeal.workers.dev/";
@@ -194,7 +223,11 @@ const WORKER_URL =
 const GOOGLE_CLIENT_ID =
 "157079825579-1cftk7qosl1njdgni5c1gd9erpnv9ore.apps.googleusercontent.com";
 
+/******************** APPLICATION STATE ********************/
+
 let googleCredential = "";
+let brokers = [];
+let selectedBroker = null;
 let eligibilityPassed = false;
 let availableBalance = 0;
 let processing = false;
@@ -204,32 +237,53 @@ const brokerInput = document.getElementById("brokerId");
 const amountInput = document.getElementById("amount");
 const checkBtn = document.getElementById("checkBtn");
 const submitBtn = document.getElementById("submitBtn");
-const balanceBox = document.getElementById("balanceBox");
+
+/******************** MESSAGE ********************/
 
 function showMessage(message, type) {
+
   const box = document.getElementById("message");
+
   box.textContent = message;
   box.className = type;
+  box.style.display = "block";
 }
 
-function clearEligibility() {
+function hideMessage() {
+
+  const box = document.getElementById("message");
+
+  box.style.display = "none";
+  box.textContent = "";
+  box.className = "";
+}
+
+/******************** RESET SELECTION ********************/
+
+function clearSelection() {
+
+  selectedBroker = null;
   eligibilityPassed = false;
   availableBalance = 0;
 
   amountInput.value = "";
   amountInput.disabled = true;
 
-  balanceBox.style.display = "none";
+  document.getElementById("detailsBox").style.display = "none";
+  document.getElementById("balanceBox").style.display = "none";
 
   updateButtons();
 }
 
+/******************** BUTTON CONTROL ********************/
+
 function updateButtons() {
+
   checkBtn.disabled =
     processing ||
     applicationSubmitted ||
     !googleCredential ||
-    !brokerInput.value.trim();
+    !selectedBroker;
 
   const amount = Number(amountInput.value);
 
@@ -242,12 +296,7 @@ function updateButtons() {
     amount > availableBalance;
 }
 
-brokerInput.addEventListener("input", function() {
-  clearEligibility();
-  document.getElementById("message").style.display = "none";
-});
-
-amountInput.addEventListener("input", updateButtons);
+/******************** GOOGLE LOGIN ********************/
 
 function initializeGoogleLogin() {
 
@@ -257,23 +306,32 @@ function initializeGoogleLogin() {
   }
 
   google.accounts.id.initialize({
+
     client_id: GOOGLE_CLIENT_ID,
 
-    callback: function(response) {
+    callback: async function(response) {
 
       googleCredential = response.credential;
 
-      clearEligibility();
+      clearSelection();
+
+      brokers = [];
+
+      brokerInput.disabled = true;
+      brokerInput.innerHTML =
+        '<option value="">Loading your Broker IDs...</option>';
 
       document.getElementById("googleStatus").textContent =
         "Google account verified successfully.";
 
       showMessage(
-        "Google account verification successful. Please check payment eligibility.",
+        "Loading Broker IDs registered against your Google email...",
         "success"
       );
 
       updateButtons();
+
+      await loadBrokers();
     }
   });
 
@@ -288,19 +346,28 @@ function initializeGoogleLogin() {
   );
 }
 
+/******************** WORKER REQUEST ********************/
+
 async function sendWorkerRequest(payload) {
 
   const response = await fetch(WORKER_URL, {
+
     method: "POST",
+
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(payload)
+
+    body: JSON.stringify({
+      ...payload,
+      credential: googleCredential
+    })
   });
 
   const result = await response.json();
 
-  if (!response.ok) {
+  if (!response.ok || result.success !== true) {
+
     throw new Error(
       result.message || "Server rejected the request."
     );
@@ -309,61 +376,178 @@ async function sendWorkerRequest(payload) {
   return result;
 }
 
-async function checkEligibility() {
+/******************** LOAD BROKER IDS ********************/
 
-  const brokerId = brokerInput.value.trim();
+async function loadBrokers() {
 
-  if (!googleCredential) {
-    showMessage("Please complete Google verification.", "error");
+  try {
+
+    const result = await sendWorkerRequest({
+      action: "LOAD_BROKERS"
+    });
+
+    if (!Array.isArray(result.brokers) || !result.brokers.length) {
+      throw new Error("No matching Broker IDs found.");
+    }
+
+    brokers = result.brokers;
+
+    brokerInput.innerHTML =
+      '<option value="">Select your Broker ID</option>';
+
+    brokers.forEach(broker => {
+
+      const option = document.createElement("option");
+
+      option.value = broker.brokerId;
+      option.textContent = broker.brokerId;
+
+      brokerInput.appendChild(option);
+    });
+
+    brokerInput.disabled = false;
+
+    showMessage(
+      brokers.length + " matching Broker ID(s) found. Please select your Broker ID.",
+      "success"
+    );
+
+  } catch (error) {
+
+    brokerInput.innerHTML =
+      '<option value="">No Broker ID available</option>';
+
+    brokerInput.disabled = true;
+
+    showMessage(
+      error.message || "Unable to load Broker IDs.",
+      "error"
+    );
+
+  }
+
+  updateButtons();
+}
+
+/******************** BROKER SELECTION ********************/
+
+brokerInput.addEventListener("change", function() {
+
+  clearSelection();
+  hideMessage();
+
+  const brokerId = brokerInput.value;
+
+  if (!brokerId) {
     return;
   }
 
-  if (!brokerId) {
-    showMessage("Please enter your Broker ID.", "error");
+  const matches = brokers.filter(
+    broker => broker.brokerId === brokerId
+  );
+
+  if (matches.length !== 1) {
+
+    showMessage("Invalid Broker ID selection.", "error");
+    return;
+  }
+
+  selectedBroker = matches[0];
+
+  document.getElementById("brokerName").textContent =
+    selectedBroker.brokerName;
+
+  document.getElementById("paymentAvailability").textContent =
+    selectedBroker.paymentAvailability || "NOT AVAILABLE";
+
+  document.getElementById("detailsBox").style.display = "block";
+
+  if (
+    selectedBroker.paymentAvailability === "AVAILABLE" &&
+    Number.isFinite(Number(selectedBroker.balance)) &&
+    Number(selectedBroker.balance) >= 0
+  ) {
+
+    availableBalance = Number(selectedBroker.balance);
+
+    document.getElementById("balanceAmount").textContent =
+      "₹" + availableBalance.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+    document.getElementById("balanceBox").style.display = "block";
+
+    showMessage(
+      "Broker details loaded. Please check payment eligibility.",
+      "success"
+    );
+
+  } else {
+
+    document.getElementById("balanceBox").style.display = "none";
+
+    showMessage(
+      "Payment is currently not available for this Broker ID.",
+      "error"
+    );
+  }
+
+  updateButtons();
+});
+
+/******************** CHECK ELIGIBILITY ********************/
+
+async function checkEligibility() {
+
+  if (!selectedBroker || !googleCredential) {
+    showMessage("Please verify your account and select Broker ID.", "error");
     return;
   }
 
   processing = true;
-  clearEligibility();
+  clearEligibilityForCheck();
   updateButtons();
 
   checkBtn.textContent = "CHECKING ELIGIBILITY...";
 
   showMessage(
-    "Checking payment availability and brokerage balance...",
+    "Checking actual payment availability and brokerage balance...",
     "success"
   );
 
   try {
 
     const result = await sendWorkerRequest({
+
       action: "CHECK_ELIGIBILITY",
-      credential: googleCredential,
-      brokerId: brokerId
+      brokerId: selectedBroker.brokerId
+
     });
 
-    if (!result.success) {
-      throw new Error(
-        result.message || "Eligibility check failed."
-      );
-    }
-
     if (result.eligible !== true) {
-      showMessage(
-        result.message || "Payment is not available for this broker. Withdrawal application cannot be submitted.",
-        "error"
+      throw new Error(
+        result.message || "Payment is not available."
       );
-      return;
     }
 
     const balance = Number(result.availableBalance);
 
     if (!Number.isFinite(balance) || balance < 0) {
-      throw new Error("Unable to read the actual brokerage balance.");
+      throw new Error("Unable to read actual brokerage balance.");
     }
 
     availableBalance = balance;
     eligibilityPassed = true;
+
+    selectedBroker.balance = balance;
+    selectedBroker.paymentAvailability = result.paymentAvailability;
+
+    document.getElementById("brokerName").textContent =
+      result.brokerName;
+
+    document.getElementById("paymentAvailability").textContent =
+      result.paymentAvailability;
 
     document.getElementById("balanceAmount").textContent =
       "₹" + balance.toLocaleString("en-IN", {
@@ -371,46 +555,71 @@ async function checkEligibility() {
         maximumFractionDigits: 2
       });
 
-    balanceBox.style.display = "block";
+    document.getElementById("balanceBox").style.display = "block";
+
     amountInput.disabled = false;
 
     showMessage(
-      result.message || "Payment eligibility verified. You may enter your withdrawal amount.",
+      "Payment eligibility verified successfully. You may enter your withdrawal amount.",
       "success"
     );
 
   } catch (error) {
 
-    clearEligibility();
+    eligibilityPassed = false;
+    amountInput.disabled = true;
 
-    showMessage(
-      error.message || "Connection error. Please try again.",
-      "error"
-    );
+    showMessage(error.message, "error");
 
   } finally {
 
     processing = false;
     checkBtn.textContent = "CHECK PAYMENT ELIGIBILITY";
-    updateButtons();
 
+    updateButtons();
   }
 }
 
-async function submitWithdrawal() {
+function clearEligibilityForCheck() {
 
-  const brokerId = brokerInput.value.trim();
+  eligibilityPassed = false;
+  amountInput.value = "";
+  amountInput.disabled = true;
+}
+
+/******************** AMOUNT VALIDATION ********************/
+
+amountInput.addEventListener("input", function() {
+
+  hideMessage();
+
   const amount = Number(amountInput.value);
 
-  if (!googleCredential) {
-    showMessage("Please complete Google verification.", "error");
-    return;
+  if (
+    amountInput.value &&
+    Number.isFinite(amount) &&
+    amount > availableBalance
+  ) {
+
+    showMessage(
+      "Withdrawal amount cannot exceed your available brokerage balance.",
+      "error"
+    );
   }
 
-  if (!eligibilityPassed) {
+  updateButtons();
+});
+
+/******************** SUBMIT WITHDRAWAL ********************/
+
+async function submitWithdrawal() {
+
+  if (!selectedBroker || !eligibilityPassed) {
     showMessage("Please check payment eligibility first.", "error");
     return;
   }
+
+  const amount = Number(amountInput.value);
 
   if (!Number.isFinite(amount) || amount <= 0) {
     showMessage("Please enter a valid withdrawal amount.", "error");
@@ -431,48 +640,36 @@ async function submitWithdrawal() {
   submitBtn.textContent = "PROCESSING...";
 
   showMessage(
-    "Submitting withdrawal application. Verifying payment availability and actual balance again...",
+    "Submitting your payment request...",
     "success"
   );
 
   try {
 
     const result = await sendWorkerRequest({
+
       action: "SUBMIT_WITHDRAWAL",
-      credential: googleCredential,
-      brokerId: brokerId,
+      brokerId: selectedBroker.brokerId,
       amount: amount
+
     });
 
-    if (result.success) {
+    applicationSubmitted = true;
+    eligibilityPassed = false;
 
-      applicationSubmitted = true;
-      eligibilityPassed = false;
+    amountInput.disabled = true;
+    brokerInput.disabled = true;
 
-      amountInput.disabled = true;
-      brokerInput.disabled = true;
-
-      showMessage(
-        "WITHDRAWAL APPLICATION SUBMITTED SUCCESSFULLY. Application Number: " +
-        (result.applicationNumber || "Not provided") +
-        ". " +
-        (result.message || ""),
-        "success"
-      );
-
-    } else {
-
-      showMessage(
-        result.message || "Withdrawal application rejected.",
-        "error"
-      );
-
-    }
+    showMessage(
+      "YOUR PAYMENT REQUEST SUBMISSION SUCCESSFUL. Application Number: " +
+      (result.applicationNumber || "Not provided"),
+      "success"
+    );
 
   } catch (error) {
 
     showMessage(
-      error.message || "Connection error. Please try again.",
+      error.message || "Unable to submit withdrawal request.",
       "error"
     );
 
@@ -480,10 +677,12 @@ async function submitWithdrawal() {
 
     processing = false;
     submitBtn.textContent = "SUBMIT WITHDRAWAL";
-    updateButtons();
 
+    updateButtons();
   }
 }
+
+/******************** INITIALIZE ********************/
 
 initializeGoogleLogin();
 
